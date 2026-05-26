@@ -1,0 +1,159 @@
+/* Concrete Safety Hub — design tokens */
+:root {
+  /* Warm cream surface palette */
+  --bg:        #F1ECDF;
+  --bg-2:      #ECE5D2;
+  --surface:   #FBF7EB;
+  --surface-2: #F6F1E0;
+
+  /* Ink */
+  --ink:       #0E0F12;
+  --ink-2:     #3D3B33;
+  --ink-3:     #807B6D;
+  --ink-4:     #B6B0A0;
+  --line:      #1C1D20;
+  --line-soft: rgba(28,29,32,0.14);
+  --line-softer: rgba(28,29,32,0.08);
+
+  /* Safety semantics */
+  --hazard:      #FFC400;   /* primary safety yellow */
+  --hazard-deep: #E5A800;
+  --danger:      #D5301A;
+  --danger-soft: #FBE3DE;
+  --ok:          #1F7A55;
+  --ok-soft:     #DEEEE4;
+  --warn:        #C77807;
+  --info:        #234C8E;
+  --info-soft:   #DEE4F1;
+
+  /* Team colors (4-team sports-day) */
+  --team-red:    #C0392B;
+  --team-blue:   #2455A5;
+  --team-green:  #1F7A55;
+  --team-yellow: #E5A800;
+
+  /* Typography */
+  --font-display: "Archivo", "IBM Plex Sans Thai Looped", system-ui, sans-serif;
+  --font-body:    "IBM Plex Sans Thai Looped", "Archivo", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  /* Density */
+  --gap: 12px;
+  --pad: 16px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+}
+
+[data-density="compact"] {
+  --gap: 8px;
+  --pad: 12px;
+  --radius: 12px;
+}
+
+[data-density="comfy"] {
+  --gap: 16px;
+  --pad: 20px;
+  --radius: 16px;
+}
+
+/* base */
+.csh {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  font-feature-settings: "ss01" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.csh, .csh * { box-sizing: border-box; }
+
+.csh-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+.csh-mono    { font-family: var(--font-mono); letter-spacing: 0; }
+.csh-label   { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.csh-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Hazard stripe */
+.csh-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--hazard) 0 10px,
+    var(--ink) 10px 20px
+  );
+}
+.csh-stripe-thin {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--hazard) 0 5px,
+    var(--ink) 5px 10px
+  );
+}
+
+/* Card */
+.csh-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--line-soft);
+}
+.csh-card-outline {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1.25px solid var(--line);
+}
+
+/* Dot grid bg */
+.csh-dot {
+  background-image: radial-gradient(circle, rgba(28,29,32,0.12) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Scrollbar hide for in-frame scroll regions */
+.csh-noscroll::-webkit-scrollbar { display: none; }
+.csh-noscroll { scrollbar-width: none; }
+
+/* Tiny chip */
+.csh-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.04em;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.csh-chip-solid {
+  background: var(--ink); color: var(--surface); border-color: var(--ink);
+}
+.csh-chip-hazard {
+  background: var(--hazard); color: var(--ink); border-color: var(--hazard-deep);
+}
+.csh-chip-danger {
+  background: var(--danger-soft); color: var(--danger); border-color: rgba(213,48,26,.25);
+}
+.csh-chip-ok {
+  background: var(--ok-soft); color: var(--ok); border-color: rgba(31,122,85,.25);
+}
+
+/* Primary action button */
+.csh-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 18px;
+  border-radius: 14px;
+  background: var(--ink); color: var(--surface);
+  border: 1px solid var(--ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 15px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s;
+}
+.csh-btn:active { transform: translateY(1px); }
+.csh-btn-hazard { background: var(--hazard); color: var(--ink); border-color: var(--hazard-deep); }
+.csh-btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-soft); }
+.csh-btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* Progress dots */
+.csh-steps { display: inline-flex; gap: 4px; }
+.csh-steps span { width: 18px; height: 3px; background: var(--ink-4); border-radius: 2px; }
+.csh-steps span.is-done { background: var(--ink); }
+.csh-steps span.is-active { background: var(--hazard); }
