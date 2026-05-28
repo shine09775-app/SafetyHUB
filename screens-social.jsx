@@ -17,7 +17,7 @@ function ScreenFeed() {
       mine: false,
     },
     {
-      author: "Somchai P.",
+      author: "Chaiwat T.",
       team: "yellow",
       site: "BPI-04",
       ago: "1h",
@@ -140,9 +140,9 @@ function ScreenCompose() {
           <div style={{
             width: 40, height: 40, borderRadius: 999, background: "var(--team-yellow)",
             display: "grid", placeItems: "center", color: "#fff", fontWeight: 700, fontFamily: "var(--font-display)",
-          }}>S</div>
+          }}>C</div>
           <div>
-            <div className="csh-display" style={{ fontSize: 14 }}>Somchai P.</div>
+            <div className="csh-display" style={{ fontSize: 14 }}>Chaiwat T.</div>
             <div style={{ display: "flex", gap: 4, marginTop: 2 }}>
               <Chip>TEAM YELLOW</Chip>
               <Chip><Icon.pin size={11}/> BPI-04</Chip>
@@ -288,7 +288,7 @@ function ScreenLeaderboard() {
             { rank: 1, name: "Nattaya K.", pts: 412 },
             { rank: 2, name: "Anand T.",   pts: 388 },
             { rank: 3, name: "Sirintra N.",pts: 360 },
-            { rank: 8, name: "Somchai P. (คุณ)", pts: 254, me: true },
+            { rank: 8, name: "Chaiwat T. (คุณ)", pts: 254, me: true },
           ].map(r => (
             <div key={r.rank} style={{
               display: "flex", alignItems: "center", padding: "10px 12px",

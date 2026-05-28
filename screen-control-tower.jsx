@@ -94,7 +94,7 @@ function ControlTower() {
             right={<Chip tone="hazard"><Icon.bell size={11}/> 14 alerts</Chip>}/>
           <div style={{ flex: 1, padding: "0 14px 12px", overflow: "hidden" }}>
             {[
-              { t: "14:38", tone: "danger", title: "Mixer drum entry — awaiting SUP", who: "Somchai P.", site: "BPI-04", sup: true },
+              { t: "14:38", tone: "danger", title: "Mixer drum entry — awaiting SUP", who: "Chaiwat T.", site: "BPI-04", sup: true },
               { t: "14:34", tone: "hazard", title: "Heights · 14 m · started", who: "Anand T.", site: "OBK-C2" },
               { t: "14:31", tone: "ok",     title: "PPE audit completed +10", who: "Nattaya K.", site: "BPI-04" },
               { t: "14:28", tone: "hazard", title: "Off-hours driving · approved", who: "Phongchai R.", site: "MRT-PS" },
@@ -130,7 +130,7 @@ function ControlTower() {
             <PanelHead title={{th: "รออนุมัติ", en: "Pending approval"}} sub="3 items"/>
             <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
               {[
-                { who: "Somchai P.", act: "Mixer entry", site: "BPI-04 · MX-1109", min: 3, hot: true },
+                { who: "Chaiwat T.", act: "Mixer entry", site: "BPI-04 · MX-1109", min: 3, hot: true },
                 { who: "Krit P.",    act: "Confined", site: "LP-01 · tank-3", min: 7 },
                 { who: "Pim S.",     act: "Off-hours drive", site: "OBK-C2 → BPI", min: 11 },
               ].map((p, i) => (

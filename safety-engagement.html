@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety by Digital Engagement - CPAC Platform</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --secondary: #0f766e;
+            --danger: #dc2626;
+            --warning: #ea580c;
+            --success: #16a34a;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        /* Grid Layouts */
+        .grid {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-white);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .card-icon.line { background: #00B900; color: white; }
+        .card-icon.check { background: #FFD700; color: #333; }
+        .card-icon.ai { background: #9C27B0; color: white; }
+        .card-icon.control { background: #F44336; color: white; }
+        .card-icon.track { background: #2196F3; color: white; }
+
+        .card h3 {
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            color: var(--text-dark);
+        }
+
+        .card p {
+            color: var(--text-gray);
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+
+        /* Features List */
+        .features {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .features li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-gray);
+            font-size: 0.95em;
+        }
+
+        .features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Flow Diagram */
+        .flow {
+            background: var(--bg-light);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .step-num {
+            min-width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .step-text {
+            flex: 1;
+        }
+
+        .step-text strong {
+            display: block;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .step-text span {
+            color: var(--text-gray);
+            font-size: 0.9em;
+        }
+
+        /* Integration Diagram */
+        .integration-box {
+            background: var(--bg-white);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            position: relative;
+        }
+
+        .integration-box.active {
+            border-color: var(--primary);
+            background: rgba(30, 64, 175, 0.02);
+        }
+
+        .arrow {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.5em;
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.95em;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.culture {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.prevention {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.detection {
+            background: #dbeafe;
+            color: #0c2d6b;
+        }
+
+        .badge.response {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid;
+        }
+
+        .alert.info {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: #1e3a8a;
+        }
+
+        .alert.success {
+            background: #f0fdf4;
+            border-color: var(--success);
+            color: #166534;
+        }
+
+        /* Section */
+        section {
+            margin: 40px 0;
+        }
+
+        section h2 {
+            font-size: 1.8em;
+            margin-bottom: 24px;
+            color: var(--text-dark);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            display: inline-block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .flow-step {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🛡️ Safety by Digital Engagement</h1>
+            <p>CPAC E2E Supply Chain Safety Ecosystem - LINE | We're OK | AI Camera | CCC | StickyFlow</p>
+        </header>
+
+        <!-- Overview -->
+        <section>
+            <h2>📋 ภาพรวมระบบ</h2>
+            <p style="margin-bottom: 20px; color: var(--text-gray); font-size: 1.05em;">
+                ระบบ Safety by Digital Engagement เป็นการสร้างวัฒนธรรมความห่วยใยเรื่องความปลอดภัยผ่านจุดสัมผัสหลัก ๆ 5 ประเด็น:
+                <strong>Prevention (ป้องกัน) → Detection (ตรวจสอบ) → Response (ตอบสนอง) → Tracking (ติดตาม) → Culture (วัฒนธรรม)</strong>
+            </p>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon line">💬</div>
+                        <h3>LINE Official</h3>
+                    </div>
+                    <p>Safety Effort + Safety Caring</p>
+                    <ul class="features">
+                        <li>Push notification ตรวจสำเร็จ</li>
+                        <li>สร้างวัฒนธรรมความห่วยใยในทีม</li>
+                        <li>Easy access ใน smartphone</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon check">✅</div>
+                        <h3>We're OK App</h3>
+                    </div>
+                    <p>Pre-work Safety Checklist</p>
+                    <ul class="features">
+                        <li>KYT, ความดัน, อุณหภูมิ</li>
+                        <li>แอลกอฮอล์, ยาเสพติด</li>
+                        <li>Work readiness verification</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon ai">🤖</div>
+                        <h3>AI Camera</h3>
+                    </div>
+                    <p>Real-time Safety Detection</p>
+                    <ul class="features">
+                        <li>ตรวจ unsafe behavior</li>
+                        <li>Vehicle tracking</li>
+                        <li>Asset monitoring</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon control">🎛️</div>
+                        <h3>CPAC Safety Control Center</h3>
+                    </div>
+                    <p>AI-driven Safety Monitoring</p>
+                    <ul class="features">
+                        <li>Central dashboard</li>
+                        <li>Real-time alerts</li>
+                        <li>No human intervention needed</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon track">📌</div>
+                        <h3>StickyFlow</h3>
+                    </div>
+                    <p>Safety Case Management</p>
+                    <ul class="features">
+                        <li>Open & track safety cases</li>
+                        <li>Alert responsible parties</li>
+                        <li>Follow-up workflow</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Components -->
+        <section>
+            <h2>🔧 รายละเอียดแต่ละส่วน</h2>
+
+            <!-- LINE Official -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon line">💬</div>
+                    <div>
+                        <h3>LINE Official Account - Safety Effort & Safety Caring</h3>
+                        <div style="margin-top: 8px;">
+                            <span class="badge culture">🎯 Culture Building</span>
+                            <span class="badge prevention">🛡️ Prevention</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow">
+                    <strong style="display: block; margin-bottom: 16px;">แนวการทำงาน:</strong>
+
+                    <div class="flow-step">
+                        <div class="step-num">1</div>
+                        <div class="step-text">
+                            <strong>Safety Effort Check-in</strong>
+                            <span>ตรวจความพร้อมการทำงาน ผ่าน LINE Bot</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">2</div>
+                        <div class="step-text">
+                            <strong>Instant Response & Verification</strong>
+                            <span>Confirm readiness - KYT done? OK สำหรับการทำงาน</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">3</div>
+                        <div class="step-text">
+                            <strong>Safety Caring - Recognition</strong>
+                            <span>Celebrate team members who complete safety checks</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">4</div>
+                        <div class="step-text">
+                            <strong>Culture Building</strong>
+                            <span>Share safety stories, tips, team achievements</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert info">
+                    <strong>💡 Key Insight:</strong> LINE เป็น first touchpoint ที่ผู้ใช้เข้าถึงง่าย 24/7 ทำให้ Safety กลายเป็นส่วนหนึ่งของวัฒนธรรมการทำงาน
+                </div>
+            </div>
+
+            <!-- We're OK App -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon check">✅</div>
+                    <div>
+                        <h3>We're OK Application - Pre-work Readiness</h3>
+                        <div style="margin-top: 8px;">
+                            <span class="badge prevention">🛡️ Prevention</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow">
+                    <strong style="display: block; margin-bottom: 16px;">ตรวจสำหรับ 4 ประเภท:</strong>
+
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 12px 0;">
+                        <strong style="color: #ea580c;">1. พนักงานขับรถ (Dispatch Staff)</strong>
+                        <ul class="features" style="margin-top: 8px;">
+                            <li>KYT - Kiken Yochi Training (ตรวจสติสำนึก)</li>
+                            <li>ความดันโลหิต/อุณหภูมิ</li>
+                            <li>ไม่ใช้แอลกอฮอล์ (Alcohol test)</li>
+                            <li>Vehicle pre-check</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 12px 0;">
+                        <strong style="color: #ea580c;">2. เจ้าหน้าที่ Post Tension</strong>
+                        <ul class="features" style="margin-top: 8px;">
+                            <li>Health status (ความดัน อุณหภูมิ)</li>
+                            <li>Equipment readiness check</li>
+                            <li>Site hazard awareness</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 12px 0;">
+                        <strong style="color: #ea580c;">3. เจ้าหน้าที่ปั้มคอนกรีต (Pump Operation)</strong>
+                        <ul class="features" style="margin-top: 8px;">
+                            <li>Weather conditions check</li>
+                            <li>Equipment status verification</li>
+                            <li>Team coordination check</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 12px 0;">
+                        <strong style="color: #ea580c;">4. QC Staff</strong>
+                        <ul class="features" style="margin-top: 8px;">
+                            <li>Sampling readiness</li>
+                            <li>Equipment calibration check</li>
+                            <li>Documentation verification</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="alert info">
+                    <strong>💡 Key Insight:</strong> "We're OK" ยืนยันว่าทุกคนพร้อมทำงานด้วยความปลอดภัย ก่อนเริ่มงาน
+                </div>
+            </div>
+
+            <!-- AI Camera -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon ai">🤖</div>
+                    <div>
+                        <h3>AI Camera - Real-time Detection</h3>
+                        <div style="margin-top: 8px;">
+                            <span class="badge detection">🔍 Detection</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Deployment Points:</strong></p>
+                <ul class="features">
+                    <li>Dispatch/Logistics yard - vehicle monitoring</li>
+                    <li>Concrete pump stations - operator behavior</li>
+                    <li>Mix plant - equipment operation</li>
+                    <li>Construction sites - worker safety (hard hat, PPE, positioning)</li>
+                    <li>On-truck cameras - driver behavior (DMS/ADAS)</li>
+                </ul>
+
+                <p style="margin-top: 16px;"><strong>Detection Capabilities:</strong></p>
+                <ul class="features">
+                    <li>PPE compliance (helmet, vest, gloves)</li>
+                    <li>Unsafe standing/positioning</li>
+                    <li>Equipment misuse</li>
+                    <li>Driver drowsiness (DMS)</li>
+                    <li>Lane departure (ADAS)</li>
+                    <li>Speed violation</li>
+                    <li>Mobile phone usage while driving</li>
+                </ul>
+
+                <div class="alert info">
+                    <strong>💡 Key Insight:</strong> AI Camera เป็นตาของ CCC ที่ alert events ทันทีเมื่อตรวจพบความเสี่ยง
+                </div>
+            </div>
+
+            <!-- CPAC Safety Control Center -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon control">🎛️</div>
+                    <div>
+                        <h3>CPAC Safety Control Center (CCC) - AI-driven Monitoring Hub</h3>
+                        <div style="margin-top: 8px;">
+                            <span class="badge detection">🔍 Detection</span>
+                            <span class="badge response">⚡ Response</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Key Characteristic: </strong><em>AI-driven, No Human Staff Required</em></p>
+                <p style="margin: 12px 0; color: var(--text-gray);">CCC aggregates data from AI Camera, We're OK, and LINE to provide centralized monitoring and automated responses.</p>
+
+                <p style="margin-top: 16px;"><strong>CCC Dashboard Features:</strong></p>
+                <ul class="features">
+                    <li>Real-time safety event monitoring</li>
+                    <li>Anomaly detection & risk scoring</li>
+                    <li>Automatic alert generation</li>
+                    <li>Incident case creation → StickyFlow</li>
+                    <li>Contractor safety ranking</li>
+                    <li>Geo-mapping of safety hotspots</li>
+                    <li>Predictive incident prevention</li>
+                </ul>
+
+                <p style="margin-top: 16px;"><strong>Automated Workflows:</strong></p>
+                <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 12px 0;">
+                    <div style="margin: 8px 0;">
+                        <strong style="color: var(--danger);">Alert Level: CRITICAL</strong><br/>
+                        <span style="color: var(--text-gray);">→ Immediate StickyFlow case + SMS/LINE to site manager + Camera recording</span>
+                    </div>
+                    <div style="margin: 8px 0;">
+                        <strong style="color: var(--warning);">Alert Level: WARNING</strong><br/>
+                        <span style="color: var(--text-gray);">→ StickyFlow case + notification to contractor</span>
+                    </div>
+                    <div style="margin: 8px 0;">
+                        <strong style="color: var(--success);">Alert Level: INFO</strong><br/>
+                        <span style="color: var(--text-gray);">→ Log event + daily report</span>
+                    </div>
+                </div>
+
+                <div class="alert info">
+                    <strong>💡 Key Insight:</strong> CCC เป็นสมอง (brain) ของระบบ ที่วิเคราะห์ข้อมูลและตัดสินใจแบบ real-time โดยไม่ต้องรอผู้ควบคุม
+                </div>
+            </div>
+
+            <!-- StickyFlow -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon track">📌</div>
+                    <div>
+                        <h3>StickyFlow - Safety Case & Issue Tracking</h3>
+                        <div style="margin-top: 8px;">
+                            <span class="badge response">⚡ Response</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Case Types:</strong></p>
+                <ul class="features">
+                    <li>Unsafe behavior detected (AI Camera)</li>
+                    <li>Pre-work check failed (We're OK)</li>
+                    <li>Contractor safety incident</li>
+                    <li>Equipment malfunction</li>
+                    <li>Near-miss report</li>
+                    <li>Safety improvement suggestion</li>
+                </ul>
+
+                <p style="margin-top: 16px;"><strong>Workflow:</strong></p>
+                <div class="flow">
+                    <div class="flow-step">
+                        <div class="step-num">1</div>
+                        <div class="step-text">
+                            <strong>Auto Case Creation</strong>
+                            <span>CCC → StickyFlow when event triggered</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">2</div>
+                        <div class="step-text">
+                            <strong>Assignment</strong>
+                            <span>Auto-route to site manager / supervisor / contractor</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">3</div>
+                        <div class="step-text">
+                            <strong>Investigation & Action</strong>
+                            <span>Add notes, photos, corrective actions</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">4</div>
+                        <div class="step-text">
+                            <strong>Closure & Learning</strong>
+                            <span>Close case → Root cause analysis → Lessons learned</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">5</div>
+                        <div class="step-text">
+                            <strong>Prevention</strong>
+                            <span>Update AI model / procedure to prevent recurrence</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert info">
+                    <strong>💡 Key Insight:</strong> StickyFlow เปลี่ยนให้ safety incidents กลายเป็น learning opportunities สำหรับเพิ่มประสิทธิผล
+                </div>
+            </section>
+
+        <!-- Integration Flow -->
+        <section>
+            <h2>🔗 Integration Flow - E2E Process</h2>
+
+            <div class="flow" style="background: linear-gradient(135deg, rgba(30,64,175,0.02) 0%, rgba(15,118,110,0.02) 100%);">
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    <strong>Scenario: Truck Driver starts work</strong>
+                </p>
+
+                <div class="integration-box active">
+                    <strong style="color: var(--primary);">📱 STEP 1: We're OK Check-in</strong><br/>
+                    <span style="color: var(--text-gray);">Driver opens We're OK app → KYT, health check, confirms "OK to work" → Data sent to CCC</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box active">
+                    <strong style="color: var(--primary);">💬 STEP 2: LINE Notification</strong><br/>
+                    <span style="color: var(--text-gray);">LINE Official → Push "Great! You're ready for today! Drive safely 🛡️" + Safety tip</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box">
+                    <strong style="color: var(--text-gray);">🎛️ STEP 3: CCC Monitoring</strong><br/>
+                    <span style="color: var(--text-gray);">Real-time tracking: on-board AI camera → DMS/ADAS → SOS monitoring</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box">
+                    <strong style="color: var(--danger);">⚠️ STEP 4: Alert Triggered</strong><br/>
+                    <span style="color: var(--text-gray);">Driver phones while driving detected → CCC scores risk as CRITICAL</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box active">
+                    <strong style="color: var(--primary);">📌 STEP 5: StickyFlow Case</strong><br/>
+                    <span style="color: var(--text-gray);">Automatic case opened → Assigned to site manager + Send LINE alert</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box">
+                    <strong style="color: var(--text-gray);">🔄 STEP 6: Response & Tracking</strong><br/>
+                    <span style="color: var(--text-gray);">Manager contacts driver → Driver explains → Case logged → Follow-up scheduled</span>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="integration-box">
+                    <strong style="color: var(--success);">📈 STEP 7: Learning</strong><br/>
+                    <span style="color: var(--text-gray);">Root cause analysis → AI model updated → Driver coaching scheduled</span>
+                </div>
+            </div>
+
+            <div class="alert success">
+                <strong>✅ Result:</strong> Incident prevented, culture strengthened, data captured for continuous improvement
+            </div>
+        </section>
+
+        <!-- Key Benefits -->
+        <section>
+            <h2>💪 Key Benefits & KPIs</h2>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3>🛡️ Safety Culture</h3>
+                    <ul class="features">
+                        <li>Safety becomes everyone's responsibility</li>
+                        <li>Recognition & celebration of safe behavior</li>
+                        <li>Peer accountability through LINE</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>📉 Incident Prevention</h3>
+                    <ul class="features">
+                        <li>Pre-work checks catch issues early</li>
+                        <li>Real-time AI detection reduces accidents</li>
+                        <li>Predictive analytics prevent recurrence</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>⚡ Operational Efficiency</h3>
+                    <ul class="features">
+                        <li>AI-driven, no manual intervention needed</li>
+                        <li>Auto-case creation saves time</li>
+                        <li>Mobile-first workflow (LINE, We're OK)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Data-Driven Decisions</h3>
+                    <ul class="features">
+                        <li>Comprehensive incident data</li>
+                        <li>Contractor safety ranking</li>
+                        <li>Hotspot identification</li>
+                        <li>Trend analysis for prevention</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-light); padding: 24px; border-radius: 8px; margin-top: 20px;">
+                <h3 style="margin-bottom: 16px;">🎯 Target KPIs</h3>
+                <div class="grid grid-3">
+                    <div style="padding: 16px;">
+                        <div style="font-size: 1.5em; color: var(--primary); font-weight: bold;">↓ 40%</div>
+                        <div style="color: var(--text-gray); margin-top: 8px;">Safety Incidents</div>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 4px;">Through prevention</div>
+                    </div>
+                    <div style="padding: 16px;">
+                        <div style="font-size: 1.5em; color: var(--success); font-weight: bold;">↑ 95%</div>
+                        <div style="color: var(--text-gray); margin-top: 8px;">Detection Speed</div>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 4px;">Real-time vs manual</div>
+                    </div>
+                    <div style="padding: 16px;">
+                        <div style="font-size: 1.5em; color: var(--secondary); font-weight: bold;">↓ 60%</div>
+                        <div style="color: var(--text-gray); margin-top: 8px;">Response Time</div>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 4px;">Auto-case creation</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Implementation Roadmap -->
+        <section>
+            <h2>🗺️ Implementation Roadmap</h2>
+
+            <div style="background: var(--bg-white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+                <div style="background: var(--primary); color: white; padding: 16px; font-weight: bold;">Phase 1: Foundation (Month 1-2)</div>
+                <div style="padding: 16px; border-bottom: 1px solid var(--border);">
+                    <ul class="features">
+                        <li>Integrate We're OK + LINE Official Account</li>
+                        <li>Deploy AI Camera at 3 pilot sites (Dispatch, Pump, QC)</li>
+                        <li>Set up basic CCC dashboard</li>
+                        <li>Connect StickyFlow for case tracking</li>
+                    </ul>
+                </div>
+
+                <div style="background: var(--primary); color: white; padding: 16px; font-weight: bold;">Phase 2: Expansion (Month 3-4)</div>
+                <div style="padding: 16px; border-bottom: 1px solid var(--border);">
+                    <ul class="features">
+                        <li>Expand AI Camera to 10+ sites</li>
+                        <li>Roll out DMS/ADAS for fleet</li>
+                        <li>Train first cohort of contractors</li>
+                        <li>Publish first safety insights & culture stories</li>
+                    </ul>
+                </div>
+
+                <div style="background: var(--primary); color: white; padding: 16px; font-weight: bold;">Phase 3: Optimization (Month 5-6)</div>
+                <div style="padding: 16px;">
+                    <ul class="features">
+                        <li>Scale to all CPAC plants + FC/QMIX network</li>
+                        <li>AI model training with incident data</li>
+                        <li>Predictive analytics engine</li>
+                        <li>Contractor safety certification program</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <div style="margin-top: 60px; padding-top: 40px; border-top: 2px solid var(--border); text-align: center; color: var(--text-gray);">
+            <p><strong>Safety by Digital Engagement</strong> - Built for CPAC 300+ Plants & Supply Chain Partners</p>
+            <p style="margin-top: 8px; font-size: 0.9em;">LINE Official | We're OK | AI Camera | CPAC Safety Control Center | StickyFlow</p>
+            <p style="margin-top: 12px; font-size: 0.85em;">Version 1.0 | May 2026</p>
+        </div>
+    <

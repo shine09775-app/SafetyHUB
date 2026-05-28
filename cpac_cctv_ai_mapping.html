@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPAC CCTV AI Camera Mapping</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f9fafb; color: #111827; padding: 24px; }
+
+    h1 { font-size: 1.8rem; font-weight: 700; color: #111827; }
+    .subtitle { color: #6b7280; margin-top: 6px; font-size: 0.95rem; }
+
+    .header-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px #0000001a; }
+
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      padding: 8px 18px; border-radius: 8px; font-weight: 500; cursor: pointer;
+      border: 1px solid #e5e7eb; background: #fff; color: #374151; transition: all 0.2s;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 2px 6px #2563eb44; }
+
+    /* ---- SUMMARY VIEW ---- */
+    .card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+      margin-bottom: 14px; box-shadow: 0 1px 3px #0000001a; overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 18px 20px; cursor: pointer;
+    }
+    .card-header:hover { background: #f9fafb; }
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 0.75rem;
+      font-weight: 600; background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
+      margin-right: 8px; white-space: nowrap;
+    }
+    .card-title { font-size: 1rem; font-weight: 600; color: #111827; }
+    .card-subtitle { font-size: 0.85rem; color: #6b7280; margin-top: 4px; }
+    .chevron { font-size: 1.1rem; color: #6b7280; margin-left: 12px; flex-shrink: 0; }
+
+    .card-body { padding: 0 20px 20px 20px; border-top: 1px solid #f3f4f6; }
+
+    .section-title { font-size: 0.85rem; font-weight: 700; color: #111827; margin: 16px 0 8px; }
+    .bullet-list { list-style: none; }
+    .bullet-list li { font-size: 0.85rem; color: #374151; padding: 2px 0 2px 16px; position: relative; }
+    .bullet-list li::before { content: '•'; position: absolute; left: 0; color: #2563eb; }
+
+    .integration-list li::before { color: #16a34a; content: '→'; }
+
+    .alert-box {
+      border-radius: 8px; padding: 12px 14px; margin-top: 10px; border: 1px solid;
+    }
+    .alert-yellow { background: #fefce8; border-color: #fde047; color: #713f12; }
+    .alert-red    { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .alert-blue   { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .alert-gray   { background: #f9fafb; border-color: #e5e7eb; color: #1f2937; }
+    .alert-title  { font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .alert-text   { font-size: 0.82rem; line-height: 1.5; }
+
+    /* ---- DETAIL VIEW (table) ---- */
+    .detail-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px #0000001a; }
+    .detail-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { text-align: left; padding: 10px 8px; font-weight: 600; border-bottom: 2px solid #e5e7eb; color: #111827; white-space: nowrap; }
+    td { padding: 10px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; color: #374151; }
+    tr:nth-child(even) td { background: #f9fafb; }
+    .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .legend-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+    .legend-row .badge { flex-shrink: 0; }
+    .legend-row p { font-size: 0.83rem; color: #374151; }
+
+    .integration-map { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .map-box { border-radius: 8px; padding: 14px; }
+    .map-box.blue   { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .map-box.green  { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .map-box.purple { background: #faf5ff; border: 1px solid #e9d5ff; }
+    .map-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .map-title.blue   { color: #1e3a8a; }
+    .map-title.green  { color: #14532d; }
+    .map-title.purple { color: #581c87; }
+    .map-text { font-size: 0.82rem; line-height: 1.5; }
+    .map-text.blue   { color: #1e40af; }
+    .map-text.green  { color: #15803d; }
+    .map-text.purple { color: #7e22ce; }
+
+    .max-w { max-width: 1200px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+<div class="max-w">
+
+  <!-- Header -->
+  <div class="header-box">
+    <h1>CPAC CCTV South ผสมเสร็จ + AI Camera Mapping</h1>
+    <p class="subtitle">10 จุดติดตั้ง ➜ AI Capabilities ➜ E2E Integration ➜ CCC Actions (Level 1 &amp; 2)</p>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('summary', this)">Summary View</button>
+    <button class="tab-btn" onclick="switchTab('detail', this)">Detail View</button>
+  </div>
+
+  <!-- ===== SUMMARY VIEW ===== -->
+  <div id="view-summary">
+    <!-- Cards injected by JS -->
+  </div>
+
+  <!-- ===== DETAIL VIEW ===== -->
+  <div id="view-detail" style="display:none;">
+
+    <div class="detail-card">
+      <h3>Full Comparison Matrix</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>Location</th>
+              <th>Key AI Feature</th>
+              <th>Level 1 Alert</th>
+              <th>Level 2 Action</th>
+            </tr>
+          </thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>E2E Supply Chain Integration Map</h3>
+      <div class="integration-map">
+        <div class="map-box blue">
+          <p class="map-title blue">Input Systems (Feeding AI)</p>
+          <p class="map-text blue">10 AI Cameras → YOLOv8 + custom models + LPR + Occupancy detection</p>
+        </div>
+        <div class="map-box green">
+          <p class="map-title green">Processing (CCC Core)</p>
+          <p class="map-text green">Event aggregator → Rule engine → Kafka event bus ✓ Level 1 (plant), Level 2 (supervisor)</p>
+        </div>
+        <div class="map-box purple">
+          <p class="map-title purple">Output Systems (E2E Actions)</p>
+          <p class="map-text purple">→ SDA (dispatch), → RDS (planning), → iSupply (stock), → ERP (billing), → Safety system, → Maintenance logging</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>Legend &amp; Notes</h3>
+      <div class="legend-row">
+        <span class="badge" style="background:#fef9c3;color:#713f12;border-color:#fde047;">Level 1</span>
+        <p>Local alert ที่โรงงาน → Indicator light + sound/signal (ไม่ต้อง call supervisor)</p>
+      </div>
+      <div class="legend-row">
+        <span class="badge" style="background:#fee2e2;color:#7f1d1d;border-color:#fca5a5;">Level 2</span>
+        <p>CCC alert → LINE msg to supervisor + photo/video evidence → Take action (call plant, adjust, log)</p>
+      </div>
+      <div class="legend-row">
+        <span class="badge" style="background:#dbeafe;color:#1e3a8a;border-color:#bfdbfe;">Aggregation</span>
+        <p>CCC dashboard มองเห็น data จาก 300 โรงงาน ร่วมกัน → trend analysis, bottleneck detection</p>
+      </div>
+    </div>
+
+  </div><!-- /view-detail -->
+
+</div><!-- /max-w -->
+
+<script>
+// =========================================================
+// DATA — แก้ไข/เพิ่ม/ลบจุดที่นี่
+// =========================================================
+const cameras = [
+  {
+    id: 1,
+    location: "ห้องผลิต (Production Room)",
+    purpose: "ดูความพร้อมในห้องผลิต พนักงาน ก่อน-ระหว่างเดินเครื่องจักร",
+    aiCapabilities: [
+      "Occupancy detection - detect ว่า มีพนักงานอยู่ห้องหรือไม่",
+      "Pose estimation - detect ท่าทาง (standing/working)",
+      "Safety equipment detection - detect อุปกรณ์ PPE (helmet, vest)",
+      "Crowding detection - detect จำนวนคนในห้อง"
+    ],
+    integration: [
+      "iSupply/Stock system - trigger production readiness",
+      "RDS Dispatch - confirm plant readiness status",
+      "Safety system - helmet/PPE compliance"
+    ],
+    level1Alert: 'ขึ้น indicator Light/ไฟบอกขาว หรือเสียงเตือน ที่โรงงาน "ห้องผลิตพร้อม" / "คนไม่พอ"',
+    level2Alert: "ส่ง LINE msg ให้ Plant Manager + วิศวกร (Red: คนไม่พอ/ไม่มี PPE, Yellow: < 1 person)",
+    cccAction: "ดู occupancy status / safety compliance ของทั้ง 43 โรงงาน (%) → Supervisor call plant ถ้า Red",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 2,
+    location: "แผงสต๊อกหิน (Stone Stock Panel)",
+    purpose: "ดูปริมาณหิน ในแผงสต๊อก เตรียมความพร้อมในการผลิต",
+    aiCapabilities: [
+      "Volume estimation - detect ระดับหิน ในแผง (high/medium/low)",
+      "Object counting - นับกองหิน",
+      "Change detection - alert เมื่อเริ่มลดลง"
+    ],
+    integration: [
+      "Auto Order system - trigger cement order ถ้า stock ต่ำ",
+      "Production planning - สั่ง aggregate ล่วงหน้า"
+    ],
+    level1Alert: 'ขึ้น indicator "หิน Low" ที่โรงงาน (red light)',
+    level2Alert: 'LINE msg Plant Manager "หิน < 30%" + recommend order quantity',
+    cccAction: "Monitor stock levels ข้อมูลจาก 300 โรงงาน ผ่าน aggregator dashboard",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 3,
+    location: "กระพ้อลงรถ (Chute)",
+    purpose: "ดูรถโม่จอด + ดูการปล่อยคอนกรีต + ดูการไหล อุดตัน ที่กระพ้อ",
+    aiCapabilities: [
+      "Truck detection - detect เมื่อรถมาจอด",
+      "Flow monitoring - detect flow rate ของคอนกรีต",
+      "Blockage detection - alert เมื่อ congestion/clog",
+      "Level detection - detect ระดับคอนกรีตในกระพ้อ"
+    ],
+    integration: [
+      "SDA/Delivery - confirm truck arrival + ready to load",
+      "Slump/QC system - record concrete flow behavior",
+      "Maintenance system - alert blockage"
+    ],
+    level1Alert: 'ขึ้น indicator "Ready to load" เมื่อเห็นรถ + ขึ้น "Blockage alert" เมื่อ detect clog',
+    level2Alert: 'LINE Dispatch "รถพร้อมรับคอนกรีต" / "Alert: clog ที่กระพ้อ" → Operator โทร supervisor',
+    cccAction: "Dispatch center ดู real-time chute status ข้อมูลจาก 300 โรงงาน → optimized loading",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 4,
+    location: "คอนกรีตในมิกเซอร์ (Mixer)",
+    purpose: "ดูสลั๊ม คอนกรีต การทำงานระบบมิกเซอร์ ก่อน-ระหว่างเดินเครื่อง",
+    aiCapabilities: [
+      "Slump estimation - predict ความหนืด/viscosity จากภาพ",
+      "Mixing consistency - detect ความสม่ำเสมอของคอนกรีต",
+      "Safety monitoring - ตรวจ balling/chunks ในมิกเซอร์",
+      "Operator presence - detect ว่า operator อยู่ใกล้ mixer"
+    ],
+    integration: [
+      "QC system - record slump visually + correlate กับ lab QC data",
+      "Mix design system - document actual mixing behavior",
+      "Safety system - alert dangerous situations (operator too close, spillage)"
+    ],
+    level1Alert: 'ขึ้น "Bad slump" indicator เมื่อ AI detect ผิดปกติ + เสียงเตือน',
+    level2Alert: 'LINE QC + Supervisor "Bad slump detected - check mix design" + image capture',
+    cccAction: "CCC dashboard ดู slump quality trend จาก 300 โรงงาน → predict ปัญหา QC",
+    model: "Hikvision 2 MP Bullet DS-2CD2621GO-IZ (2.8mm-12mm zoom)",
+    resolution: "2MP + zoom"
+  },
+  {
+    id: 5,
+    location: "ลานโหลด (Loading Yard)",
+    purpose: "ดูความพร้อมรถโม่ ในการรับคอนกรีต เตรียมความพร้อมในการผลิต",
+    aiCapabilities: [
+      "Truck detection - detect ว่า มีรถจอดรอหรือไม่",
+      "Idle time monitoring - measure waiting time",
+      "Queue management - detect จำนวนรถรอ",
+      "License plate recognition - match LPR ตาม DN"
+    ],
+    integration: [
+      "SDA/Dispatch - confirm truck arrival + status",
+      "Production planning - load balancing based on truck availability",
+      "ERP/SAPRDS - match truck plate กับ delivery note"
+    ],
+    level1Alert: 'ขึ้น indicator "Truck available" / "Truck queue > 2" ที่โรงงาน',
+    level2Alert: 'LINE Dispatch "รถมาถึง" + match LPR กับ DN + waiting time > 30 min',
+    cccAction: "Dispatch center monitor queue ข้อมูล real-time จาก 300 โรงงาน → load balancing",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 6,
+    location: "ปากเกจหินทราย (Aggregate Feeder)",
+    purpose: "ดูการทำงานปากเกจ + ดูการไหล + เช็คความปลอดภัยก่อนเดินเครื่อง",
+    aiCapabilities: [
+      "Equipment operation detection - detect ว่า feeder ทำงาน",
+      "Material flow monitoring - detect อัตราการไหลของหิน",
+      "Jam detection - alert เมื่อ material stuck",
+      "Safety zone monitoring - detect คน/object ในพื้นที่อันตราย"
+    ],
+    integration: [
+      "Production control - meter aggregate rate",
+      "Maintenance - alert jam/blockage",
+      "Safety system - operator presence near feeder"
+    ],
+    level1Alert: 'ขึ้น "Feeder jam" indicator + เตือนความปลอดภัย',
+    level2Alert: 'LINE Maintenance "Aggregate feeder jam - needs clearing" + Safety alert',
+    cccAction: "Monitor equipment uptime/jam incidents จาก 300 โรงงาน → predictive maintenance",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 7,
+    location: "สกิปขึ้น-ลง (Skip Up-Down)",
+    purpose: "ดูการทำงานสกิป + เช็คความปลอดภัยในพื้นที่ ก่อนเดินเครื่องจักร",
+    aiCapabilities: [
+      "Equipment cycle detection - detect ว่า skip กำลัง raise/lower",
+      "Obstruction detection - alert บุคคลหรือวัตถุในพื้นที่อันตราย",
+      "Cycle time monitoring - measure ระยะเวลา per cycle",
+      "Safety zone intrusion - alert เมื่อมีคนเข้าพื้นอันตราย"
+    ],
+    integration: [
+      "Production pacing - coordinate skip timing กับ mixer cycle",
+      "Safety system - lockout alert",
+      "Maintenance - cycle performance tracking"
+    ],
+    level1Alert: 'ขึ้น "Safety: Person detected in skip zone" + stop/warning siren',
+    level2Alert: 'LINE Safety Officer + Plant Manager "Skip zone intrusion - immediate action"',
+    cccAction: "CCC safety dashboard track skip safety incidents จาก 300 โรงงาน",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 8,
+    location: "เครื่องชั่งน้ำยา (Admixture Weighing Scale)",
+    purpose: "ดูปริมาณน้ำยา + เช็คการชั่ง + บันทึกการทำงาน เพื่อ QC traceability",
+    aiCapabilities: [
+      "Scale reading - OCR/vision reading ค่าจากจอแสดงผล",
+      "Weighing verification - compare visual amount กับ actual reading",
+      "Operator action detection - detect ว่า operator กำลัง ชั่ง/ถ่ายน้ำยา",
+      "Timing detection - record เวลา ของการชั่ง"
+    ],
+    integration: [
+      "QC system - record admixture batch + weight + time",
+      "Traceability - link น้ำยา lot ไปถึง concrete batch",
+      "Mix design - verify dosage vs specification"
+    ],
+    level1Alert: 'ขึ้น "Weight deviation > 5%" indicator ที่โรงงาน',
+    level2Alert: 'LINE QC Officer "Admixture weight out of range" + capture image',
+    cccAction: "CCC QC dashboard ดู dosage accuracy ของ 300 โรงงาน → catch systematic errors",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 9,
+    location: "แผงสต๊อกทราย (Sand Stock Panel)",
+    purpose: "ดูปริมาณทราย ในแผงสต๊อก เตรียมความพร้อมในการผลิต",
+    aiCapabilities: [
+      "Volume estimation - detect ระดับทรายในแผง",
+      "Level threshold detection - alert เมื่อ < 20% capacity",
+      "Overflow detection - alert เมื่อ stock > max",
+      "Material segregation - detect ถ้าทรายคุณภาพ mixing"
+    ],
+    integration: [
+      "Auto Order - trigger sand order ถ้า low",
+      "Production planning - notify scheduling ทราย shortage"
+    ],
+    level1Alert: 'ขึ้น "Sand Stock Low" indicator ที่โรงงาน',
+    level2Alert: 'LINE Dispatch + QC "Sand < 20% - order additional" + estimated depletion time',
+    cccAction: "Monitor sand stock levels จาก 300 โรงงาน ผ่าน aggregator → prevent stockout",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  },
+  {
+    id: 10,
+    location: "หน้าถังไซโล (Silo Front)",
+    purpose: "ดูรถเป่าซีเมนต์ + บันทึกเหตุการณ์ + ตรวจสอบการปฏิบัติงาน",
+    aiCapabilities: [
+      "Truck detection - detect ว่า pump truck มาถึง",
+      "Operation monitoring - detect blowing/pumping action",
+      "Safety zone - alert บุคคลในพื้นที่อันตราย",
+      "Incident recording - auto-record เมื่อ detect อุบัติเหตุ/spill"
+    ],
+    integration: [
+      "Maintenance - log pump truck visits + duration",
+      "Safety system - incident documentation",
+      "Billing/Vendor - verify cement delivery records"
+    ],
+    level1Alert: 'ขึ้น "Cement truck pumping" indicator + record start/end time',
+    level2Alert: 'LINE Maintenance + Safety "Pump truck incident detected" + auto-video clip',
+    cccAction: "CCC logistics dashboard ดู cement supply events จาก 300 โรงงาน → traceability",
+    model: "DS-2CD1027GO-L (4mm) - Hikvision",
+    resolution: "2MP"
+  }
+];
+
+// =========================================================
+// RENDER
+// =========================================================
+const openCards = new Set();
+
+function buildSummaryCards() {
+  const container = document.getElementById('view-summary');
+  container.innerHTML = cameras.map(cam => `
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(${cam.id})">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="badge">Point ${cam.id}</span>
+            <span class="card-title">${cam.location}</span>
+          </div>
+          <p class="card-subtitle">${cam.purpose}</p>
+        </div>
+        <span class="chevron" id="chevron-${cam.id}">▼</span>
+      </div>
+      <div class="card-body" id="body-${cam.id}" style="display:none;">
+        <p class="section-title">🤖 AI Capabilities</p>
+        <ul class="bullet-list">
+          ${cam.aiCapabilities.map(a => `<li>${a}</li>`).join('')}
+        </ul>
+
+        <p class="section-title">🔗 E2E Supply Chain Integration</p>
+        <ul class="bullet-list integration-list">
+          ${cam.integration.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+
+        <div class="alert-box alert-yellow">
+          <p class="alert-title">⚠️ Level 1 Alert (โรงงาน)</p>
+          <p class="alert-text">${cam.level1Alert}</p>
+        </div>
+
+        <div class="alert-box alert-red">
+          <p class="alert-title">🔴 Level 2 Alert (CCC - Supervisor Action)</p>
+          <p class="alert-text">${cam.level2Alert}</p>
+        </div>
+
+        <div class="alert-box alert-blue">
+          <p class="alert-title">📊 CCC Dashboard Action (300 โรงงาน)</p>
+          <p class="alert-text">${cam.cccAction}</p>
+        </div>
+
+        <div class="alert-box alert-gray">
+          <p class="alert-title">📷 Camera Specification</p>
+          <p class="alert-text">${cam.model} • ${cam.resolution}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildDetailTable() {
+  const tbody = document.getElementById('detail-tbody');
+  tbody.innerHTML = cameras.map((cam, idx) => `
+    <tr>
+      <td><span class="badge">${cam.id}</span></td>
+      <td style="font-weight:600;">${cam.location}</td>
+      <td>${cam.aiCapabilities[0]}</td>
+      <td style="color:#92400e;" class="clamp2">${cam.level1Alert}</td>
+      <td style="color:#991b1b;" class="clamp2">${cam.level2Alert}</td>
+    </tr>
+  `).join('');
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  const chevron = document.getElementById('chevron-' + id);
+  if (body.style.display === 'none') {
+    body.style.display = 'block';
+    chevron.textContent = '▲';
+  } else {
+    body.style.display = 'none';
+    chevron.textContent = '▼';
+  }
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-summary').style.display = tab === 'summary' ? '' : 'none';
+  document.getElementById('view-detail').style.display  = tab === 'detail'  ? '' : 'none';
+}
+
+// Init
+buildSummaryCards();
+buildDetailTable();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ function ScreenHome({ density = "regular", showCards = true }) {
       <div style={{ padding: "12px 20px 0" }}>
         <div className="csh-eyebrow"><T th="วันพุธ • 09:24" en="WED • 09:24"/></div>
         <div className="csh-display" style={{ fontSize: 26, marginTop: 4, lineHeight: 1.15 }}>
-          <T th="สวัสดี, สมชาย" en="Hi, Somchai"/>
+          <T th="สวัสดี, ชัยวัฒน์" en="Hi, Chaiwat"/>
         </div>
         <div style={{ color: "var(--ink-3)", marginTop: 2, fontSize: 13 }}>
           <T th="พร้อมทำงานปลอดภัยวันนี้?" en="Ready to work safe today?"/>
@@ -26,7 +26,7 @@ function ScreenHome({ density = "regular", showCards = true }) {
         }}>
           <div style={{ flex: 1, padding: "12px 14px" }}>
             <Label><T th="ของฉัน · บัญชี" en="My · account"/></Label>
-            <div className="csh-display" style={{ fontSize: 17, marginTop: 4 }}>SOMCHAI P.</div>
+            <div className="csh-display" style={{ fontSize: 17, marginTop: 4 }}>CHAIWAT T.</div>
             <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
               <Chip tone="solid"><span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--team-yellow)" }}/> TEAM YELLOW</Chip>
               <Chip><T th={role === "driver" ? "จบส." : role === "supervisor" ? "หัวหน้า" : "พนักงาน"} en={role}/></Chip>

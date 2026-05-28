@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CPAC Control Center</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #030712; color: #f3f4f6; font-family: ui-sans-serif, system-ui, sans-serif; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: #1f2937; }
+  ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 2px; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .animate-pulse { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .transition-all { transition: all 0.15s; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+// ── DATA ────────────────────────────────────────────────────────────────────
+const CAMS = ["ห้องผลิต","สต๊อกหิน","กระพ้อ","มิกเซอร์","ลานโหลด","ปากเกจ","สกิป","เครื่องชั่ง","สต๊อกทราย","ไซโล"];
+const ALERTS_POOL = ["รถเกิน 30 นาที","รอตรวจสอบ","Safety zone breach","สต๊อก Low","เครื่องขัดข้อง","Slump ผิดปกติ","ไม่มีพนักงาน"];
+const EVENTS = ["Skip OK","ปกติ","Truck arrived","Loading complete"];
+
+function rng(seed){ let s=seed; return()=>{ s=(s*1664525+1013904223)&0xffffffff; return(s>>>0)/0xffffffff; }; }
+
+function makePlants(){
+  const divs=[
+    {divNo:"90000140",div:"RMC Metro",depts:[
+      {dept:"Metro 1",sects:["Prod.พระราม 4","Prod.พระราม 9","Prod.บางซื่อ"]},
+      {dept:"Metro 2",sects:["Prod.รามอินทรา","Prod.รังสิต","Prod.บางบัวทอง"]},
+      {dept:"Metro 3",sects:["Prod.สุวรรณภูมิ","Prod.บางนา","Prod.พระราม 2"]}
+    ]},
+    {divNo:"90000142",div:"RMC East",depts:[
+      {dept:"East 1",sects:["ผลิตสระบุรี","ผลิตปราจีนบุรี","แฟรนไชส์ภาคตะวันออก 1"]},
+      {dept:"East 2",sects:["ผลิตฉะเชิงเทรา","ผลิตพานทอง","ผลิตศรีราชา"]},
+      {dept:"East 3",sects:["ผลิตระยอง","ผลิตบ่อวิน","แฟรนไชส์ภาคตะวันออก 3"]}
+    ]},
+    {divNo:"90000141",div:"RMC South",depts:[
+      {dept:"South 1",sects:["Prod.สงขลา","Prod.นครศรีธรรมราช"]},
+      {dept:"South 2",sects:["Prod.สุราษฏร์ธานี","Prod.ภูเก็ต"]}
+    ]},
+    {divNo:"90000143",div:"RMC West",depts:[
+      {dept:"West 1",sects:["Prod.อยุธยา","Prod.อ่างทอง"]},
+      {dept:"West 2",sects:["Prod.นครปฐม","Prod.สมุทรสาคร","Prod.เพชรบุรี"]}
+    ]},
+    {divNo:"90000144",div:"RMC North",depts:[
+      {dept:"North 1",sects:["Prod.เชียงใหม่1","Prod.เชียงใหม่2","CPAC Franchise เชียงใหม่"]},
+      {dept:"North 2",sects:["Prod.เชียงราย","Prod.ลำปาง"]},
+      {dept:"North 3",sects:["Prod.นครสวรรค์","Prod.พิษณุโลก","CPAC Franchise นครสวรรค์"]}
+    ]},
+    {divNo:"90000145",div:"RMC Northeast",depts:[
+      {dept:"Northeast 1",sects:["Prod.โคราช-เขาใหญ่","Prod.บุรีรัมย์","FC. นครราชสีมา"]},
+      {dept:"Northeast 2",sects:["Prod.ขอนแก่น","Prod.ร้อยเอ็ด","FC. อุดรธานี"]},
+      {dept:"Northeast 3",sects:["Prod.อุบลราชธานี","Prod.สกลนคร","FC. สกลนคร"]}
+    ]},
+    {divNo:"20000140",div:"QMix Bangkok",depts:[
+      {dept:"QMIX BKK 1 RMC BIZ PRD",sects:["BKK 1/1 RMC BIZ PRD","BKK 1/2 RMC BIZ PRD"]},
+      {dept:"QMIX BKK 2 RMC BIZ PRD",sects:["BKK 2/1 RMC BIZ PRD","BKK 2/2 RMC BIZ PRD","BKK 2/3 RMC BIZ PRD"]}
+    ]},
+    {divNo:"20000142",div:"QMix East",depts:[
+      {dept:"QMIX EST 1 RMC BIZ PRD",sects:["EST 1/1 RMC BIZ PRD","EST 1/2 RMC BIZ PRD"]},
+      {dept:"QMIX EST 2 RMC BIZ PRD",sects:["EST 2/1 RMC BIZ PRD","EST 2/2 RMC BIZ PRD"]}
+    ]}
+  ];
+
+  const provinces = {
+    "90000140":["กรุงเทพมหานคร","นนทบุรี","ปทุมธานี","สมุทรปราการ"],
+    "90000142":["ชลบุรี","ระยอง","ฉะเชิงเทรา","ปราจีนบุรี","สระบุรี","สระแก้ว"],
+    "90000141":["สงขลา","สุราษฎร์ธานี","นครศรีธรรมราช","ภูเก็ต","กระบี่","พังงา"],
+    "90000143":["พระนครศรีอยุธยา","นครปฐม","สมุทรสาคร","ราชบุรี","เพชรบุรี","สุพรรณบุรี"],
+    "90000144":["เชียงใหม่","เชียงราย","ลำปาง","ลำพูน","พิษณุโลก","นครสวรรค์"],
+    "90000145":["นครราชสีมา","ขอนแก่น","อุบลราชธานี","อุดรธานี","บุรีรัมย์","สกลนคร"],
+    "20000140":["กรุงเทพมหานคร","นนทบุรี","ปทุมธานี","สมุทรสาคร","สมุทรปราการ"],
+    "20000142":["ชลบุรี","ระยอง","ฉะเชิงเทรา","ปราจีนบุรี"]
+  };
+
+  let id=0, plants=[];
+  divs.forEach(d=>{
+    d.depts.forEach(dept=>{
+      dept.sects.forEach(sect=>{
+        const count = Math.floor(6+Math.random()*8);
+        for(let i=0;i<count;i++){
+          const r=rng((++id)*7+13);
+          const rv=r(); const rv2=r(); const rv3=r(); const rv4=r(); const rv5=r();
+          const statusRoll = rv;
+          const status = statusRoll<0.12?"red":statusRoll<0.35?"yellow":"green";
+          const alerts=[];
+          if(status!=="green"){
+            alerts.push({cam:CAMS[Math.floor(rv2*10)],msg:ALERTS_POOL[Math.floor(rv3*ALERTS_POOL.length)]});
+          }
+          const provList = provinces[d.divNo]||["กรุงเทพมหานคร"];
+          plants.push({
+            pno: (d.divNo.startsWith("2")?"K":"31")+id.toString(16).toUpperCase().padStart(3,"0"),
+            pname: sect.replace("Prod.","").replace("ผลิต","")+" "+(i+1>1?i+1:""),
+            ptype: d.divNo.startsWith("2")?"QMIX":"CPAC",
+            province: provList[Math.floor(rv4*provList.length)],
+            sect, dept:dept.dept, div:d.div, divNo:d.divNo,
+            status, alerts,
+            production: Math.floor(rv5*100),
+            trucks_waiting: Math.floor(r()*6),
+            last_event: EVENTS[Math.floor(r()*EVENTS.length)]
+          });
+        }
+      });
+    });
+  });
+  return plants;
+}
+
+const PLANTS = makePlants();
+
+const DIVS_META = [...new Set(PLANTS.map(p=>p.divNo))].map(divNo=>{
+  const ps = PLANTS.filter(p=>p.divNo===divNo);
+  const depts = [...new Set(ps.map(p=>p.dept))].map(dept=>({
+    name:dept, count:ps.filter(p=>p.dept===dept).length
+  }));
+  return { no:divNo, name:ps[0].div, total:ps.length, depts };
+});
+
+// ── COMPONENTS ───────────────────────────────────────────────────────────────
+function Dot({status,size="sm"}){
+  const sz = size==="lg"?"16px":size==="md"?"12px":"10px";
+  const bg = status==="red"?"#ef4444":status==="yellow"?"#facc15":"#10b981";
+  return <span style={{display:"inline-block",width:sz,height:sz,borderRadius:"50%",background:bg,flexShrink:0}}/>;
+}
+
+function StatCard({label,value,sub,color}){
+  const colors={
+    blue:{border:"#1d4ed8",bg:"rgba(29,78,216,0.12)",text:"#93c5fd"},
+    red:{border:"#b91c1c",bg:"rgba(127,29,29,0.2)",text:"#fca5a5"},
+    yellow:{border:"#ca8a04",bg:"rgba(113,63,18,0.2)",text:"#fde047"},
+    green:{border:"#047857",bg:"rgba(6,78,59,0.2)",text:"#6ee7b7"}
+  };
+  const c=colors[color];
+  return(
+    <div style={{border:`1px solid ${c.border}`,background:c.bg,borderRadius:8,padding:"10px 12px"}}>
+      <div style={{fontSize:11,color:"#9ca3af",marginBottom:4}}>{label}</div>
+      <div style={{fontSize:26,fontWeight:700,color:c.text}}>{value.toLocaleString()}</div>
+      {sub&&<div style={{fontSize:11,color:"#6b7280",marginTop:2}}>{sub}</div>}
+    </div>
+  );
+}
+
+function PlantCard({plant,onClick}){
+  const borderColor=plant.status==="red"?"#dc2626":plant.status==="yellow"?"#ca8a04":"#374151";
+  const bg=plant.status==="red"?"rgba(127,29,29,0.15)":plant.status==="yellow"?"rgba(113,63,18,0.1)":"rgba(31,41,55,0.5)";
+  const barColor=plant.production>=80?"#10b981":plant.production>=50?"#facc15":"#ef4444";
+  return(
+    <button onClick={onClick} style={{border:`1px solid ${borderColor}`,background:bg,borderRadius:8,padding:10,textAlign:"left",cursor:"pointer",width:"100%",transition:"background 0.15s"}}
+      onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.2)"}
+      onMouseLeave={e=>e.currentTarget.style.filter=""}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+        <Dot status={plant.status} size="md"/>
+        <span style={{fontSize:10,color:"#6b7280",fontFamily:"monospace"}}>{plant.pno}</span>
+      </div>
+      <div className="truncate" style={{color:"#fff",fontSize:12,fontWeight:500,lineHeight:1.3}}>{plant.pname}</div>
+      <div className="truncate" style={{color:"#6b7280",fontSize:11,marginTop:2}}>{plant.province}</div>
+      {plant.alerts?.length>0&&(
+        <div style={{marginTop:6,fontSize:10,color:"#fca5a5",display:"flex",alignItems:"center",gap:4}}>
+          <span>⚠️</span><span className="truncate">{plant.alerts[0].cam}</span>
+        </div>
+      )}
+      <div style={{marginTop:6}}>
+        <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#6b7280",marginBottom:2}}>
+          <span>Production</span><span>{plant.production}%</span>
+        </div>
+        <div style={{height:4,background:"#374151",borderRadius:2,overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${plant.production}%`,background:barColor,borderRadius:2}}/>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function AlertRow({plant,onClick}){
+  const al=plant.alerts?.[0];
+  return(
+    <button onClick={onClick} style={{width:"100%",display:"flex",alignItems:"center",gap:10,background:"rgba(127,29,29,0.15)",border:"1px solid rgba(185,28,28,0.4)",borderRadius:6,padding:"6px 12px",cursor:"pointer",textAlign:"left"}}
+      onMouseEnter={e=>e.currentTarget.style.background="rgba(127,29,29,0.3)"}
+      onMouseLeave={e=>e.currentTarget.style.background="rgba(127,29,29,0.15)"}>
+      <Dot status="red" size="md"/>
+      <span style={{fontSize:13,fontWeight:500,color:"#fff"}}>{plant.pname}</span>
+      <span style={{fontSize:11,color:"#9ca3af"}}>{plant.pno}</span>
+      <span style={{fontSize:11,color:"#9ca3af"}}>{plant.div}</span>
+      {al&&<span style={{marginLeft:"auto",fontSize:11,color:"#fca5a5",display:"flex",alignItems:"center",gap:4}}>📷 {al.cam}: {al.msg}</span>}
+    </button>
+  );
+}
+
+function DetailPanel({plant,onClose}){
+  const statusColor=plant.status==="red"?"#ef4444":plant.status==="yellow"?"#facc15":"#10b981";
+  const statusLabel=plant.status==="red"?"🔴 Red Alert":plant.status==="yellow"?"🟡 Watch":"🟢 Normal";
+  const barColor=plant.production>=80?"#10b981":plant.production>=50?"#facc15":"#ef4444";
+  return(
+    <div style={{position:"fixed",inset:0,zIndex:50,display:"flex"}}>
+      <div style={{flex:1,background:"rgba(0,0,0,0.6)",backdropFilter:"blur(4px)"}} onClick={onClose}/>
+      <div style={{width:380,background:"#111827",borderLeft:"1px solid #374151",display:"flex",flexDirection:"column",overflowY:"auto"}}>
+        {/* Header */}
+        <div style={{padding:"14px 16px",borderBottom:"1px solid #374151",background:plant.status==="red"?"rgba(127,29,29,0.3)":plant.status==="yellow"?"rgba(113,63,18,0.2)":"#1f2937",display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+              <Dot status={plant.status} size="lg"/>
+              <span style={{fontSize:11,fontWeight:700,textTransform:"uppercase",color:statusColor}}>{statusLabel}</span>
+            </div>
+            <div style={{fontSize:17,fontWeight:700,color:"#fff"}}>{plant.pname}</div>
+            <div style={{fontSize:11,color:"#9ca3af",marginTop:2}}>
+              <span style={{fontFamily:"monospace"}}>{plant.pno}</span> · {plant.province} · <span style={{background:"#374151",borderRadius:4,padding:"1px 6px",fontSize:10}}>{plant.ptype}</span>
+            </div>
+          </div>
+          <button onClick={onClose} style={{background:"none",border:"none",color:"#9ca3af",cursor:"pointer",fontSize:20,padding:0}}>✕</button>
+        </div>
+        {/* Breadcrumb */}
+        <div style={{padding:"8px 16px",background:"rgba(31,41,55,0.5)",borderBottom:"1px solid #374151",fontSize:11,color:"#6b7280"}}>
+          <div>🏭 {plant.div}</div>
+          <div style={{marginLeft:12}}>▸ {plant.dept}</div>
+          <div style={{marginLeft:24}}>▸ {plant.sect}</div>
+        </div>
+        {/* Alerts */}
+        {plant.alerts?.length>0&&(
+          <div style={{padding:"12px 16px",borderBottom:"1px solid #374151"}}>
+            <div style={{fontSize:11,fontWeight:600,color:"#f87171",textTransform:"uppercase",marginBottom:8,display:"flex",alignItems:"center",gap:6}}>⚠️ Active Alerts</div>
+            {plant.alerts.map((a,i)=>(
+              <div key={i} style={{background:"rgba(127,29,29,0.3)",border:"1px solid rgba(185,28,28,0.5)",borderRadius:6,padding:10,fontSize:13}}>
+                <div style={{color:"#fca5a5",fontWeight:500,display:"flex",alignItems:"center",gap:6}}>📷 {a.cam}</div>
+                <div style={{color:"#d1d5db",marginTop:4}}>{a.msg}</div>
+                <div style={{fontSize:10,color:"#6b7280",marginTop:4}}>→ Level 2: ต้องการ Supervisor Action</div>
+              </div>
+            ))}
+          </div>
+        )}
+        {/* Production */}
+        <div style={{padding:"12px 16px",borderBottom:"1px solid #374151"}}>
+          <div style={{fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase",marginBottom:10}}>📊 Production Status</div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:4}}>
+            <span style={{fontSize:13,color:"#d1d5db"}}>Daily Target</span>
+            <span style={{fontSize:22,fontWeight:700,color:"#fff"}}>{plant.production}%</span>
+          </div>
+          <div style={{height:8,background:"#374151",borderRadius:4,overflow:"hidden",marginBottom:10}}>
+            <div style={{height:"100%",width:`${plant.production}%`,background:barColor,borderRadius:4}}/>
+          </div>
+          <div style={{display:"flex",gap:16,fontSize:12,color:"#9ca3af"}}>
+            <span>🚛 {plant.trucks_waiting} รถรอ</span>
+            <span>👁 {plant.last_event}</span>
+          </div>
+        </div>
+        {/* Cameras */}
+        <div style={{padding:"12px 16px"}}>
+          <div style={{fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase",marginBottom:10}}>📷 AI Camera Status (10 จุด)</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+            {CAMS.map((cam,i)=>{
+              const alert=plant.alerts?.find(a=>a.cam===cam);
+              const s=alert?(plant.status==="red"?"red":"yellow"):"green";
+              const bg=s==="red"?"rgba(127,29,29,0.3)":s==="yellow"?"rgba(113,63,18,0.2)":"rgba(31,41,55,0.6)";
+              const tc=s==="red"?"#fca5a5":s==="yellow"?"#fde047":"#9ca3af";
+              return(
+                <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",borderRadius:6,background:bg,fontSize:11}}>
+                  <Dot status={s}/>
+                  <span className="truncate" style={{color:tc}}>{cam}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {/* Actions */}
+        {plant.status!=="green"&&(
+          <div style={{padding:"12px 16px",marginTop:"auto",borderTop:"1px solid #374151"}}>
+            <div style={{fontSize:11,color:"#6b7280",marginBottom:8}}>Supervisor Actions</div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              <button style={{background:"#dc2626",color:"#fff",border:"none",borderRadius:6,padding:"8px 12px",fontSize:13,fontWeight:500,cursor:"pointer"}}>📞 Call Plant Manager</button>
+              <button style={{background:"#374151",color:"#e5e7eb",border:"none",borderRadius:6,padding:"8px 12px",fontSize:13,cursor:"pointer"}}>📝 Log Incident</button>
+              <button style={{background:"#374151",color:"#e5e7eb",border:"none",borderRadius:6,padding:"8px 12px",fontSize:13,cursor:"pointer"}}>✅ Mark as Resolved</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── MAIN APP ────────────────────────────────────────────────────────────────
+function App(){
+  const [selDiv, setSelDiv] = useState(null);
+  const [selDept, setSelDept] = useState(null);
+  const [search, setSearch] = useState("");
+  const [detail, setDetail] = useState(null);
+  const [page, setPage] = useState("overview");
+  const [filter, setFilter] = useState("all");
+
+  const total = PLANTS.length;
+  const redCount = PLANTS.filter(p=>p.status==="red").length;
+  const yellowCount = PLANTS.filter(p=>p.status==="yellow").length;
+  const greenCount = PLANTS.filter(p=>p.status==="green").length;
+
+  const filtered = useMemo(()=>PLANTS.filter(p=>{
+    if(selDiv && p.divNo!==selDiv) return false;
+    if(selDept && p.dept!==selDept) return false;
+    if(search && !p.pname.includes(search) && !p.pno.toLowerCase().includes(search.toLowerCase()) && !p.province.includes(search)) return false;
+    if(filter!=="all" && p.status!==filter) return false;
+    return true;
+  }),[selDiv,selDept,search,filter]);
+
+  const redAlerts = PLANTS.filter(p=>p.status==="red").slice(0,20);
+
+  const curDiv = selDiv ? DIVS_META.find(d=>d.no===selDiv) : null;
+
+  return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      {/* HEADER */}
+      <header style={{background:"#111827",borderBottom:"1px solid #374151",padding:"8px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <div style={{width:32,height:32,background:"#2563eb",borderRadius:6,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:14}}>C</div>
+          <div>
+            <div style={{fontWeight:700,color:"#fff",fontSize:14}}>CPAC Control Center</div>
+            <div style={{color:"#9ca3af",fontSize:11}}>AI Camera Monitor — Prototype v2</div>
+          </div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:16}}>
+          <div style={{fontSize:11,color:"#9ca3af",display:"flex",alignItems:"center",gap:6}}>
+            🔄 Live — {new Date().toLocaleDateString("th-TH",{day:"2-digit",month:"short",year:"2-digit"})}
+          </div>
+          {redCount>0&&<div style={{background:"#dc2626",color:"#fff",borderRadius:12,padding:"2px 10px",fontSize:11,fontWeight:700}}>🔴 {redCount} Alerts</div>}
+          <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11}}>
+            <span style={{width:8,height:8,borderRadius:"50%",background:"#10b981",display:"inline-block"}} className="animate-pulse"/>
+            <span style={{color:"#10b981"}}>Online</span>
+          </div>
+        </div>
+      </header>
+
+      <div style={{display:"flex",flex:1,overflow:"hidden"}}>
+        {/* SIDEBAR */}
+        <aside style={{width:224,background:"#111827",borderRight:"1px solid #374151",display:"flex",flexDirection:"column",flexShrink:0,overflowY:"auto"}}>
+          {/* Summary */}
+          <div style={{padding:"10px 12px",borderBottom:"1px solid #374151"}}>
+            <div style={{fontSize:10,color:"#6b7280",textTransform:"uppercase",fontWeight:600,marginBottom:8}}>Summary</div>
+            {[
+              {label:"Total Plants",val:total,color:"#93c5fd",bg:"rgba(29,78,216,0.15)",hover:"rgba(29,78,216,0.25)",action:()=>{setPage("plants");setSelDiv(null);setSelDept(null);setFilter("all");}},
+              {label:"🔴 Red Alert",val:redCount,color:"#fca5a5",bg:"rgba(127,29,29,0.2)",hover:"rgba(127,29,29,0.35)",action:()=>{setPage("plants");setFilter("red");}},
+              {label:"🟡 Watch",val:yellowCount,color:"#fde047",bg:"rgba(113,63,18,0.2)",hover:"rgba(113,63,18,0.35)",action:()=>{setPage("plants");setFilter("yellow");}},
+              {label:"🟢 Normal",val:greenCount,color:"#6ee7b7",bg:"rgba(6,78,59,0.2)",hover:"rgba(6,78,59,0.35)",action:()=>{setPage("plants");setFilter("green");}}
+            ].map((s,i)=>(
+              <button key={i} onClick={s.action} style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 10px",borderRadius:6,background:s.bg,border:"none",cursor:"pointer",marginBottom:4,transition:"background 0.15s"}}
+                onMouseEnter={e=>e.currentTarget.style.background=s.hover}
+                onMouseLeave={e=>e.currentTarget.style.background=s.bg}>
+                <span style={{fontSize:11,color:s.color}}>{s.label}</span>
+                <span style={{fontSize:13,fontWeight:700,color:"#fff"}}>{s.val}</span>
+              </button>
+            ))}
+          </div>
+          {/* Org tree */}
+          <div style={{flex:1,overflowY:"auto",padding:"8px"}}>
+            <div style={{fontSize:10,color:"#6b7280",textTransform:"uppercase",fontWeight:600,padding:"2px 8px",marginBottom:4}}>Organization</div>
+            <button onClick={()=>{setSelDiv(null);setSelDept(null);setPage("plants");setFilter("all");}}
+              style={{width:"100%",display:"flex",justifyContent:"space-between",padding:"5px 8px",borderRadius:6,fontSize:11,marginBottom:4,background:!selDiv?"#2563eb":"none",color:!selDiv?"#fff":"#9ca3af",border:"none",cursor:"pointer",textAlign:"left"}}>
+              <span>All Divisions</span><span style={{color:"#6b7280"}}>{total}</span>
+            </button>
+            {DIVS_META.map(div=>{
+              const dRed = PLANTS.filter(p=>p.divNo===div.no&&p.status==="red").length;
+              const open = selDiv===div.no;
+              return(
+                <div key={div.no}>
+                  <button onClick={()=>{setSelDiv(open?null:div.no);setSelDept(null);setPage("plants");setFilter("all");}}
+                    style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 8px",borderRadius:6,fontSize:11,background:open?"#374151":"none",color:open?"#fff":"#9ca3af",border:"none",cursor:"pointer",textAlign:"left",marginBottom:2}}
+                    onMouseEnter={e=>!open&&(e.currentTarget.style.background="#1f2937",e.currentTarget.style.color="#d1d5db")}
+                    onMouseLeave={e=>!open&&(e.currentTarget.style.background="none",e.currentTarget.style.color="#9ca3af")}>
+                    <span style={{display:"flex",alignItems:"center",gap:6}}>
+                      <span style={{fontSize:10,transition:"transform 0.15s",display:"inline-block",transform:open?"rotate(90deg)":"none"}}>▶</span>
+                      <span className="truncate">{div.name}</span>
+                    </span>
+                    <span style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+                      {dRed>0&&<span style={{color:"#f87171",fontWeight:700,fontSize:10}}>{dRed}</span>}
+                      <span style={{color:"#6b7280",fontSize:10}}>{div.total}</span>
+                    </span>
+                  </button>
+                  {open&&div.depts.map(d=>{
+                    const deptRed=PLANTS.filter(p=>p.divNo===div.no&&p.dept===d.name&&p.status==="red").length;
+                    const active=selDept===d.name;
+                    return(
+                      <button key={d.name} onClick={()=>setSelDept(active?null:d.name)}
+                        style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"4px 8px 4px 24px",borderRadius:6,fontSize:10,background:active?"#1d4ed8":"none",color:active?"#fff":"#6b7280",border:"none",cursor:"pointer",textAlign:"left",marginBottom:1}}
+                        onMouseEnter={e=>!active&&(e.currentTarget.style.background="#1f2937")}
+                        onMouseLeave={e=>!active&&(e.currentTarget.style.background="none")}>
+                        <span className="truncate">{d.name}</span>
+                        <span style={{display:"flex",alignItems:"center",gap:4,flexShrink:0}}>
+                          {deptRed>0&&<span style={{color:"#f87171",fontSize:10}}>{deptRed}</span>}
+                          <span style={{color:"#4b5563",fontSize:10}}>{d.count}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* MAIN */}
+        <main style={{flex:1,overflowY:"auto",background:"#030712"}}>
+          {/* Toolbar */}
+          <div style={{position:"sticky",top:0,zIndex:10,background:"#111827",borderBottom:"1px solid #374151",padding:"8px 16px",display:"flex",alignItems:"center",gap:12}}>
+            <div style={{fontSize:11,color:"#6b7280",display:"flex",alignItems:"center",gap:6}}>
+              <span>CCC</span>
+              {curDiv&&<><span>▸</span><span style={{color:"#fff"}}>{curDiv.name}</span></>}
+              {selDept&&<><span>▸</span><span style={{color:"#fff"}}>{selDept}</span></>}
+            </div>
+            <div style={{flex:1,maxWidth:280,position:"relative"}}>
+              <span style={{position:"absolute",left:8,top:"50%",transform:"translateY(-50%)",color:"#6b7280",fontSize:13}}>🔍</span>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ค้นหาโรงงาน, จังหวัด..."
+                style={{width:"100%",background:"#1f2937",border:"1px solid #374151",borderRadius:6,padding:"4px 10px 4px 28px",color:"#e5e7eb",fontSize:11,outline:"none"}}/>
+            </div>
+            <div style={{display:"flex",gap:4}}>
+              {["all","red","yellow","green"].map(f=>(
+                <button key={f} onClick={()=>setFilter(f)}
+                  style={{padding:"3px 10px",borderRadius:6,fontSize:11,border:"none",cursor:"pointer",background:filter===f?"#2563eb":"#1f2937",color:filter===f?"#fff":"#9ca3af"}}>
+                  {f==="all"?"All":f==="red"?"🔴":f==="yellow"?"🟡":"🟢"}
+                </button>
+              ))}
+            </div>
+            <button onClick={()=>setPage(page==="overview"?"plants":"overview")}
+              style={{padding:"3px 10px",borderRadius:6,fontSize:11,border:"1px solid #374151",cursor:"pointer",background:"#1f2937",color:"#9ca3af"}}>
+              {page==="overview"?"🗂 List":"📊 Overview"}
+            </button>
+            <span style={{fontSize:11,color:"#6b7280"}}>{filtered.length} plants</span>
+          </div>
+
+          {/* Overview Page */}
+          {page==="overview"&&!selDiv&&(
+            <div style={{padding:16}}>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}>
+                <StatCard label="Total Plants" value={total} color="blue"/>
+                <StatCard label="🔴 Red Alert" value={redCount} sub={`${(redCount/total*100).toFixed(1)}%`} color="red"/>
+                <StatCard label="🟡 Watch" value={yellowCount} sub={`${(yellowCount/total*100).toFixed(1)}%`} color="yellow"/>
+                <StatCard label="🟢 Normal" value={greenCount} sub={`${(greenCount/total*100).toFixed(1)}%`} color="green"/>
+              </div>
+              <div style={{marginBottom:20}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#d1d5db",marginBottom:10}}>Division Overview</div>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+                  {DIVS_META.map(div=>{
+                    const ps=PLANTS.filter(p=>p.divNo===div.no);
+                    const r=ps.filter(p=>p.status==="red").length;
+                    const y=ps.filter(p=>p.status==="yellow").length;
+                    const g=ps.filter(p=>p.status==="green").length;
+                    return(
+                      <button key={div.no} onClick={()=>{setSelDiv(div.no);setPage("plants");setFilter("all");}}
+                        style={{background:"#1f2937",border:"1px solid #374151",borderRadius:8,padding:12,textAlign:"left",cursor:"pointer"}}
+                        onMouseEnter={e=>{e.currentTarget.style.background="#374151";e.currentTarget.style.borderColor="#6b7280";}}
+                        onMouseLeave={e=>{e.currentTarget.style.background="#1f2937";e.currentTarget.style.borderColor="#374151";}}>
+                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                          <span style={{fontSize:13,fontWeight:500,color:"#fff"}}>{div.name}</span>
+                          {r>0&&<span style={{background:"#dc2626",color:"#fff",borderRadius:4,padding:"1px 6px",fontSize:10,fontWeight:700}}>{r} RED</span>}
+                        </div>
+                        <div style={{display:"flex",gap:10,fontSize:11,color:"#9ca3af",marginBottom:8}}>
+                          <span style={{color:"#f87171"}}>{r} 🔴</span>
+                          <span style={{color:"#fde047"}}>{y} 🟡</span>
+                          <span style={{color:"#6ee7b7"}}>{g} 🟢</span>
+                          <span style={{marginLeft:"auto"}}>{div.total} plants</span>
+                        </div>
+                        <div style={{display:"flex",height:5,borderRadius:3,overflow:"hidden",gap:1}}>
+                          {r>0&&<div style={{background:"#ef4444",flex:r}}/>}
+                          {y>0&&<div style={{background:"#facc15",flex:y}}/>}
+                          {g>0&&<div style={{background:"#10b981",flex:g}}/>}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              {redAlerts.length>0&&(
+                <div>
+                  <div style={{fontSize:13,fontWeight:600,color:"#f87171",marginBottom:8,display:"flex",alignItems:"center",gap:6}}>⚠️ Red Alerts — Requires Supervisor Action</div>
+                  <div style={{display:"flex",flexDirection:"column",gap:4}}>
+                    {redAlerts.slice(0,10).map(p=><AlertRow key={p.pno} plant={p} onClick={()=>setDetail(p)}/>)}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Plants Grid */}
+          {(page==="plants"||selDiv)&&(
+            <div style={{padding:16}}>
+              {filtered.length===0
+                ? <div style={{color:"#6b7280",textAlign:"center",paddingTop:60}}>ไม่พบโรงงาน</div>
+                : <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:8}}>
+                    {filtered.map(p=><PlantCard key={p.pno} plant={p} onClick={()=>setDetail(p)}/>)}
+                  </div>
+              }
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Detail Panel */}
+      {detail&&<DetailPanel plant={detail} onClose={()=>setDetail(null)}/>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>

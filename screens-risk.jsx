@@ -181,7 +181,7 @@ function ScreenSupervisorApproval() {
             <div>
               <Eyebrow><T th="คำขอเข้าทำงาน" en="Entry request"/></Eyebrow>
               <div className="csh-display" style={{ fontSize: 18, marginTop: 4 }}>
-                <T th="สมชาย ปานทอง" en="Somchai P."/>
+                <T th="ชัยวัฒน์ เทพจันทร์" en="Chaiwat T."/>
               </div>
               <div className="csh-mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>EMP 10241 · BPI-04</div>
             </div>
